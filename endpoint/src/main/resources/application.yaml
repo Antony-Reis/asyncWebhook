@@ -1,0 +1,46 @@
+server:
+  port: ${ENDPOINT_PORT}
+
+spring:
+  application:
+    name: endpoint
+
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
+
+  datasource:
+    url: jdbc:postgresql://${ENDPOINT_DB_HOST}:${ENDPOINT_DB_PORT}/${ENDPOINT_DB_NAME}
+    username: ${ENDPOINT_DB_USER}
+    password: ${ENDPOINT_DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      pool-name: HikariCP-Postgres
+      maximum-pool-size: 10
+      minimum-idle: 2
+      idle-timeout: 30000
+      max-lifetime: 1800000
+      connection-timeout: 30000
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          time_zone: UTC
+  web:
+    error:
+      include-message: always
+      include-binding-errors: always
+
+logging:
+  level:
+    root: INFO
+    org.springframework.web: INFO
+    org.hibernate.SQL: DEBUG
+    org.hibernate.orm.jdbc.bind: TRACE

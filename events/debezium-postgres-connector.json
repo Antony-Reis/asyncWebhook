@@ -1,0 +1,33 @@
+{
+  "name": "events-postgres-connector",
+  "config": {
+    "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+    "tasks.max": "1",
+    "plugin.name": "pgoutput",
+    "database.hostname": "postgres-events",
+    "database.port": "5432",
+    "database.user": "postgres",
+    "database.password": "postgres",
+    "database.dbname": "events_db",
+    "topic.prefix": "events_cdc",
+    "table.include.list": "public.events,public.outbox_events",
+    "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "key.converter.schemas.enable": "false",
+    "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "value.converter.schemas.enable": "false",
+    "transforms": "outbox",
+    "transforms.outbox.type": "io.debezium.transforms.outbox.EventRouter",
+    "transforms.outbox.predicate": "isOutboxTable",
+    "predicates": "isOutboxTable",
+    "predicates.isOutboxTable.type": "org.apache.kafka.connect.transforms.predicates.TopicNameMatches",
+    "predicates.isOutboxTable.pattern": "events_cdc\\.public\\.outbox_events",
+    "transforms.outbox.table.field.event.id": "id",
+    "transforms.outbox.table.field.event.key": "id",
+    "transforms.outbox.table.field.event.type": "type",
+    "transforms.outbox.table.field.event.payload": "payload",
+    "transforms.outbox.table.expand.json.payload": "true",
+    "transforms.outbox.route.by.field": "type",
+    "transforms.outbox.route.topic.replacement": "outbox.event",
+    "transforms.outbox.table.fields.additional.placement": "type:envelope:type,id:header:id,type:header:eventType,created_at:header:createdAt"
+  }
+}
